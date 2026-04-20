@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ScienceFYP</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --text: #f0f0f0;
+    --muted: #888;
+    --bio: #00e676;
+    --chem: #ff6b35;
+    --phys: #7c4dff;
+    --like: #ff2d55;
+    --yellow: #ffd60a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── TOP NAV ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .topbar-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--bio), var(--chem), var(--phys));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .topbar-tabs { display: flex; gap: 6px; }
+  .tab-btn {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active, .tab-btn:hover { background: var(--surface2); color: var(--text); border-color: #555; }
+  .tab-btn[data-filter="bio"].active { border-color: var(--bio); color: var(--bio); }
+  .tab-btn[data-filter="chem"].active { border-color: var(--chem); color: var(--chem); }
+  .tab-btn[data-filter="phys"].active { border-color: var(--phys); color: var(--phys); }
+
+  /* ── FEED ── */
+  .feed {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 12px 12px 80px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: transform 0.2s, opacity 0.3s;
+    animation: slideUp 0.4s ease both;
+  }
+  .card.hidden { display: none; }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    padding: 14px 16px 10px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .avatar.bio { background: rgba(0,230,118,0.15); border: 1.5px solid var(--bio); }
+  .avatar.chem { background: rgba(255,107,53,0.15); border: 1.5px solid var(--chem); }
+  .avatar.phys { background: rgba(124,77,255,0.15); border: 1.5px solid var(--phys); }
+
+  .handle-wrap { flex: 1; }
+  .handle { font-weight: 700; font-size: 0.88rem; letter-spacing: 0.3px; }
+  .handle.bio { color: var(--bio); }
+  .handle.chem { color: var(--chem); }
+  .handle.phys { color: var(--phys); }
+  .subject-tag {
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--muted); margin-top: 1px;
+  }
+  .follow-btn {
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+  }
+  .follow-btn.following { color: var(--muted); }
+
+  /* hero banner */
+  .card-banner {
+    width: 100%; height: 180px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .banner-emoji { font-size: 5rem; z-index: 1; filter: drop-shadow(0 0 20px rgba(255,255,255,0.2)); }
+  .banner-bg {
+    position: absolute; inset: 0;
+    opacity: 0.12;
+    background-size: cover;
+  }
+  .banner-label {
+    position: absolute; bottom: 10px; right: 12px;
+    background: rgba(0,0,0,0.7);
+    padding: 3px 10px; border-radius: 12px;
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .banner-label.bio { color: var(--bio); }
+  .banner-label.chem { color: var(--chem); }
+  .banner-label.phys { color: var(--phys); }
+
+  /* hook */
+  .card-hook {
+    padding: 14px 16px 6px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.55rem;
+    line-height: 1.15;
+    letter-spacing: 1px;
+  }
+  .card-hook.bio { color: var(--bio); }
+  .card-hook.chem { color: var(--chem); }
+  .card-hook.phys { color: var(--phys); }
+
+  .card-caption {
+    padding: 6px 16px 12px;
+    font-size: 0.88rem; line-height: 1.6;
+    color: #ccc;
+  }
+  .card-caption strong { color: var(--text); }
+
+  /* hashtags */
+  .hashtags {
+    padding: 0 16px 12px;
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .hashtag {
+    font-size: 0.75rem; font-weight: 600;
+    padding: 3px 8px; border-radius: 10px;
+    background: var(--surface2);
+  }
+  .hashtag.bio { color: var(--bio); }
+  .hashtag.chem { color: var(--chem); }
+  .hashtag.phys { color: var(--phys); }
+
+  /* action bar */
+  .action-bar {
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .action-btn {
+    background: none; border: none; cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+    color: var(--muted); font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem; font-weight: 600;
+    transition: color 0.2s; padding: 4px 0;
+  }
+  .action-btn:hover { color: var(--text); }
+  .action-btn.liked { color: var(--like); }
+  .action-btn svg { width: 20px; height: 20px; }
+  .action-btn .count { font-size: 0.78rem; }
+  .share-btn { margin-left: auto; }
+
+  /* expandable content */
+  .expand-content {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.5s ease, padding 0.3s;
+    background: var(--surface2);
+  }
+  .expand-content.open { max-height: 1200px; }
+  .expand-inner { padding: 16px; }
+
+  /* facts grid */
+  .facts-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; margin-bottom: 14px;
+  }
+  .fact-card {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 12px;
+    border-left: 3px solid;
+  }
+  .fact-card.bio { border-color: var(--bio); }
+  .fact-card.chem { border-color: var(--chem); }
+  .fact-card.phys { border-color: var(--phys); }
+  .fact-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .fact-value { font-size: 0.82rem; font-weight: 600; line-height: 1.4; }
+
+  /* deep dive text */
+  .deep-text {
+    font-size: 0.85rem; line-height: 1.7; color: #bbb;
+    margin-bottom: 14px;
+  }
+  .deep-text strong { color: var(--text); }
+
+  /* debate section */
+  .debate-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; margin-bottom: 14px;
+  }
+  .debate-card {
+    border-radius: 12px; padding: 12px;
+    font-size: 0.78rem; line-height: 1.5;
+  }
+  .debate-card.for { background: rgba(0,230,118,0.08); border: 1px solid rgba(0,230,118,0.2); }
+  .debate-card.against { background: rgba(255,45,85,0.08); border: 1px solid rgba(255,45,85,0.2); }
+  .debate-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 5px; }
+  .debate-card.for .debate-label { color: var(--bio); }
+  .debate-card.against .debate-label { color: var(--like); }
+
+  /* poll */
+  .poll-title { font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; }
+  .poll-options { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .poll-opt {
+    width: 100%; padding: 10px 14px;
+    border-radius: 10px; border: 1.5px solid var(--border);
+    background: var(--surface); color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; text-align: left;
+    transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .poll-opt:hover { border-color: #555; }
+  .poll-opt.voted { border-color: var(--yellow); }
+  .poll-bar {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    background: rgba(255,214,10,0.12);
+    transition: width 0.5s ease;
+    width: 0;
+  }
+  .poll-pct { float: right; color: var(--yellow); font-weight: 700; }
+
+  /* creator challenge */
+  .challenge-box {
+    border-radius: 14px; padding: 14px;
+    border: 1.5px dashed;
+    margin-top: 4px;
+  }
+  .challenge-box.reel { border-color: var(--like); background: rgba(255,45,85,0.05); }
+  .challenge-box.insta { border-color: var(--yellow); background: rgba(255,214,10,0.05); }
+  .challenge-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem; letter-spacing: 1px; margin-bottom: 6px;
+  }
+  .challenge-box.reel .challenge-title { color: var(--like); }
+  .challenge-box.insta .challenge-title { color: var(--yellow); }
+  .challenge-desc { font-size: 0.8rem; line-height: 1.6; color: #bbb; }
+  .challenge-steps {
+    margin-top: 8px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .challenge-step {
+    display: flex; gap: 8px; align-items: flex-start;
+    font-size: 0.78rem; color: #ccc; line-height: 1.5;
+  }
+  .step-num {
+    width: 20px; height: 20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 700; flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .reel .step-num { background: rgba(255,45,85,0.2); color: var(--like); }
+  .insta .step-num { background: rgba(255,214,10,0.2); color: var(--yellow); }
+
+  /* comments section */
+  .comments-section { margin-top: 14px; }
+  .comments-title { font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .comment { display: flex; gap: 8px; margin-bottom: 8px; }
+  .comment-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; flex-shrink: 0; }
+  .comment-body { font-size: 0.78rem; line-height: 1.5; }
+  .comment-name { font-weight: 700; margin-right: 5px; }
+
+  /* bottom nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(10,10,10,0.97);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 8px 0 12px;
+    display: flex; justify-content: space-around;
+    z-index: 100;
+  }
+  .nav-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-family: 'DM Sans', sans-serif;
+    font-size: 0.6rem; font-weight: 600; letter-spacing: 0.5px;
+    transition: color 0.2s; padding: 4px 16px;
+  }
+  .nav-btn svg { width: 22px; height: 22px; }
+  .nav-btn.active { color: var(--text); }
+
+  /* divider */
+  .section-divider {
+    display: flex; align-items: center; gap: 10px;
+    padding: 4px 0 8px;
+  }
+  .divider-line { flex: 1; height: 1px; background: var(--border); }
+  .divider-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+
+  .stories-row {
+    display: flex; gap: 12px; padding: 4px 2px 8px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .stories-row::-webkit-scrollbar { display: none; }
+  .story-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; flex-shrink: 0; }
+  .story-ring {
+    width: 56px; height: 56px; border-radius: 50%;
+    padding: 2.5px;
+    background: linear-gradient(135deg, var(--bio), var(--chem), var(--phys));
+    cursor: pointer;
+  }
+  .story-ring.bio { background: linear-gradient(135deg, #00e676, #00bcd4); }
+  .story-ring.chem { background: linear-gradient(135deg, #ff6b35, #ff2d55); }
+  .story-ring.phys { background: linear-gradient(135deg, #7c4dff, #304ffe); }
+  .story-inner {
+    width: 100%; height: 100%; border-radius: 50%;
+    background: var(--surface); display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+  }
+  .story-label { font-size: 0.62rem; font-weight: 600; color: var(--muted); text-align: center; max-width: 60px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">SCIENCEFYP</div>
+  <div class="topbar-tabs">
+    <button class="tab-btn active" data-filter="all">All</button>
+    <button class="tab-btn" data-filter="bio">Bio</button>
+    <button class="tab-btn" data-filter="chem">Chem</button>
+    <button class="tab-btn" data-filter="phys">Phys</button>
+  </div>
+</div>
+
+<!-- FEED -->
+<div class="feed">
+
+  <!-- STORIES -->
+  <div class="stories-row">
+    <div class="story-item"><div class="story-ring bio"><div class="story-inner">🧬</div></div><div class="story-label">CRISPR</div></div>
+    <div class="story-item"><div class="story-ring bio"><div class="story-inner">🦠</div></div><div class="story-label">Microbiome</div></div>
+    <div class="story-item"><div class="story-ring chem"><div class="story-inner">🔬</div></div><div class="story-label">Enzymes</div></div>
+    <div class="story-item"><div class="story-ring chem"><div class="story-inner">⚡</div></div><div class="story-label">Hydrogen</div></div>
+    <div class="story-item"><div class="story-ring phys"><div class="story-inner">🌊</div></div><div class="story-label">Grav. Waves</div></div>
+    <div class="story-item"><div class="story-ring phys"><div class="story-inner">💻</div></div><div class="story-label">Quantum</div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       CARD 1: CRISPR — Biology
+  ══════════════════════════════════════════ -->
+  <div class="card" data-subject="bio">
+    <div class="card-header">
+      <div class="avatar bio">🧬</div>
+      <div class="handle-wrap">
+        <div class="handle bio">@crispr.official</div>
+        <div class="subject-tag">Biology · Gene Editing</div>
+      </div>
+      <button class="follow-btn" onclick="toggleFollow(this)">Follow</button>
+    </div>
+
+    <div class="card-banner">
+      <div class="banner-bg" style="background: radial-gradient(ellipse at center, rgba(0,230,118,0.3), transparent 70%);"></div>
+      <div class="banner-emoji">🧬</div>
+      <div class="banner-label bio">BIOLOGY</div>
+    </div>
+
+    <div class="card-hook bio">We Can Now Edit Human DNA. Should We?</div>
+    <div class="card-caption">
+      CRISPR-Cas9 is basically <strong>molecular scissors</strong> — scientists can cut out faulty DNA and replace it with a corrected version. It's already being used to treat sickle cell disease. But in 2018, a scientist secretly edited babies' genes. The world lost its mind. 🧪
+    </div>
+    <div class="hashtags">
+      <span class="hashtag bio">#CRISPR</span>
+      <span class="hashtag bio">#GeneEditing</span>
+      <span class="hashtag bio">#BioEthics</span>
+      <span class="hashtag bio">#FutureOfMedicine</span>
+    </div>
+
+    <div class="action-bar">
+      <button class="action-btn" onclick="toggleLike(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <span class="count">48.2K</span>
+      </button>
+      <button class="action-btn" onclick="toggleExpand(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <span class="count">Deep Dive</span>
+      </button>
+      <button class="action-btn share-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        <span class="count">Share</span>
+      </button>
+    </div>
+
+    <div class="expand-content">
+      <div class="expand-inner">
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">The Science</div><div class="divider-line"></div></div>
+        <div class="facts-grid">
+          <div class="fact-card bio"><div class="fact-label">What is it?</div><div class="fact-value">A protein (Cas9) guided by RNA to cut specific DNA sequences</div></div>
+          <div class="fact-card bio"><div class="fact-label">First used in humans</div><div class="fact-value">2016 — lung cancer clinical trial in China</div></div>
+          <div class="fact-card bio"><div class="fact-label">Already treating</div><div class="fact-value">Sickle cell disease, beta thalassaemia — FDA approved 2023</div></div>
+          <div class="fact-card bio"><div class="fact-label">The scandal</div><div class="fact-value">He Jiankui edited embryos in 2018. Sentenced to 3 years in prison.</div></div>
+        </div>
+        <div class="deep-text">
+          The Cas9 protein acts like a <strong>GPS-guided scalpel</strong>. You give it a guide RNA — a molecular address — and it travels along your DNA until it finds the exact matching sequence, then cuts. The cell's own repair machinery then fixes the break using a provided template. It sounds like sci-fi, but it's <strong>real and it works</strong>.<br><br>
+          In November 2023, the FDA approved the first CRISPR therapy — Casgevy — for sickle cell disease. One treatment. Potentially curative. But the cost? Around <strong>$2.2 million per patient</strong>.
+        </div>
+
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">The Debate</div><div class="divider-line"></div></div>
+        <div class="debate-row">
+          <div class="debate-card for"><div class="debate-label">✅ FOR</div>Could eliminate inherited diseases like cystic fibrosis and Huntington's before a person is even born.</div>
+          <div class="debate-card against"><div class="debate-label">❌ AGAINST</div>Who decides what counts as a "flaw"? Could lead to designer babies and genetic inequality.</div>
+        </div>
+
+        <div class="poll-title">💬 Quick Take — should we edit embryo DNA?</div>
+        <div class="poll-options">
+          <button class="poll-opt" onclick="vote(this, 52)">Yes — eliminate disease suffering<span class="poll-pct"></span><div class="poll-bar"></div></button>
+          <button class="poll-opt" onclick="vote(this, 23)">Only for life-threatening conditions<span class="poll-pct"></span><div class="poll-bar"></div></button>
+          <button class="poll-opt" onclick="vote(this, 25)">No — too many ethical risks<span class="poll-pct"></span><div class="poll-bar"></div></button>
+        </div>
+
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">Your Challenge 🎬</div><div class="divider-line"></div></div>
+        <div class="challenge-box reel">
+          <div class="challenge-title">🎬 Write Your Science Reel</div>
+          <div class="challenge-desc">You're making a 60-second TikTok reel explaining CRISPR to your followers. Plan it out:</div>
+          <div class="challenge-steps">
+            <div class="challenge-step"><div class="step-num">1</div><span><strong>Hook (0–3s):</strong> Write an opening line so shocking people can't scroll past</span></div>
+            <div class="challenge-step"><div class="step-num">2</div><span><strong>Explain it (3–30s):</strong> Break down how CRISPR works using ONE everyday analogy</span></div>
+            <div class="challenge-step"><div class="step-num">3</div><span><strong>The twist (30–50s):</strong> Drop the ethical bombshell — what's the dark side?</span></div>
+            <div class="challenge-step"><div class="step-num">4</div><span><strong>CTA (50–60s):</strong> Ask your audience a question to spark debate in the comments</span></div>
+            <div class="challenge-step"><div class="step-num">5</div><span><strong>Caption + 5 hashtags:</strong> Write these out too</span></div>
+          </div>
+        </div>
+
+        <div class="comments-section">
+          <div class="comments-title">💬 Comments</div>
+          <div class="comment"><div class="comment-avatar">🧑</div><div class="comment-body"><span class="comment-name">@sciencenerd99</span>the He Jiankui case genuinely keeps me up at night 😭</div></div>
+          <div class="comment"><div class="comment-avatar">👩</div><div class="comment-body"><span class="comment-name">@futurebiolgy</span>if we can cure sickle cell why are we even debating this</div></div>
+          <div class="comment"><div class="comment-avatar">🧑‍🎓</div><div class="comment-body"><span class="comment-name">@ethicsclass</span>this is literally eugenics with better PR 💀</div></div>
+        </div>
+      </div>
+    </div>
+  </div><!-- end card 1 -->
+
+
+  <!-- ══════════════════════════════════════════
+       CARD 2: MICROBIOME — Biology
+  ══════════════════════════════════════════ -->
+  <div class="card" data-subject="bio">
+    <div class="card-header">
+      <div class="avatar bio">🦠</div>
+      <div class="handle-wrap">
+        <div class="handle bio">@gut.feeling.science</div>
+        <div class="subject-tag">Biology · Microbiome</div>
+      </div>
+      <button class="follow-btn" onclick="toggleFollow(this)">Follow</button>
+    </div>
+
+    <div class="card-banner">
+      <div class="banner-bg" style="background: radial-gradient(ellipse at center, rgba(0,230,118,0.25), transparent 70%);"></div>
+      <div class="banner-emoji">🦠</div>
+      <div class="banner-label bio">BIOLOGY</div>
+    </div>
+
+    <div class="card-hook bio">Your Gut Bacteria Are Controlling Your Brain</div>
+    <div class="card-caption">
+      You have <strong>38 trillion bacteria</strong> living inside you. They outnumber your own cells. And scientists now think they're directly influencing your mood, anxiety levels, and even your food cravings. Your gut isn't just digesting — it's <strong>sending signals to your brain</strong>. 🧠
+    </div>
+    <div class="hashtags">
+      <span class="hashtag bio">#Microbiome</span>
+      <span class="hashtag bio">#GutBrainAxis</span>
+      <span class="hashtag bio">#Neuroscience</span>
+      <span class="hashtag bio">#MindBlown</span>
+    </div>
+
+    <div class="action-bar">
+      <button class="action-btn" onclick="toggleLike(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <span class="count">61.4K</span>
+      </button>
+      <button class="action-btn" onclick="toggleExpand(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <span class="count">Deep Dive</span>
+      </button>
+      <button class="action-btn share-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        <span class="count">Share</span>
+      </button>
+    </div>
+
+    <div class="expand-content">
+      <div class="expand-inner">
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">The Science</div><div class="divider-line"></div></div>
+        <div class="facts-grid">
+          <div class="fact-card bio"><div class="fact-label">The gut-brain axis</div><div class="fact-value">The vagus nerve carries signals directly from your gut to your brain</div></div>
+          <div class="fact-card bio"><div class="fact-label">Serotonin shock</div><div class="fact-value">~90% of your body's serotonin (the "happy chemical") is made in your gut</div></div>
+          <div class="fact-card bio"><div class="fact-label">Diversity matters</div><div class="fact-value">More bacterial species = better mental and physical health outcomes</div></div>
+          <div class="fact-card bio"><div class="fact-label">Wiping it out</div><div class="fact-value">One course of antibiotics can disrupt gut bacteria for up to 2 years</div></div>
+        </div>
+        <div class="deep-text">
+          Scientists have found that <strong>germ-free mice</strong> (raised with no gut bacteria at all) show extreme anxiety and abnormal stress responses. When researchers transplanted gut bacteria from anxious mice into calm mice — the calm mice became anxious. The bacteria changed their behaviour.<br><br>
+          In humans, studies link low microbiome diversity to <strong>depression, obesity, IBS, and even autism spectrum disorder</strong>. The exciting frontier? Using targeted probiotics as psychiatric treatments — "psychobiotics."
+        </div>
+
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">The Debate</div><div class="divider-line"></div></div>
+        <div class="debate-row">
+          <div class="debate-card for"><div class="debate-label">✅ EXCITING</div>Could lead to treating depression and anxiety with diet and probiotics instead of medication.</div>
+          <div class="debate-card against"><div class="debate-label">⚠️ CAUTION</div>Much of the research is in mice. Human studies are still limited. Be careful of probiotic hype.</div>
+        </div>
+
+        <div class="poll-title">💬 If gut bacteria affect mood — does free will exist?</div>
+        <div class="poll-options">
+          <button class="poll-opt" onclick="vote(this, 31)">Yes — I'm still in control of my choices<span class="poll-pct"></span><div class="poll-bar"></div></button>
+          <button class="poll-opt" onclick="vote(this, 44)">Partially — my bacteria influence but don't control me<span class="poll-pct"></span><div class="poll-bar"></div></button>
+          <button class="poll-opt" onclick="vote(this, 25)">Honestly I'm having an existential crisis rn 💀<span class="poll-pct"></span><div class="poll-bar"></div></button>
+        </div>
+
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">Your Challenge 📸</div><div class="divider-line"></div></div>
+        <div class="challenge-box insta">
+          <div class="challenge-title">📸 Design Your Instagram Post</div>
+          <div class="challenge-desc">Create a carousel post for @gut.feeling.science. Plan each slide:</div>
+          <div class="challenge-steps">
+            <div class="challenge-step"><div class="step-num">1</div><span><strong>Slide 1 — The Hook:</strong> A bold stat or question that stops the scroll. Design the layout and text.</span></div>
+            <div class="challenge-step"><div class="step-num">2</div><span><strong>Slides 2–4 — The Content:</strong> Three facts about the gut-brain axis. Describe what image/graphic you'd use for each.</span></div>
+            <div class="challenge-step"><div class="step-num">3</div><span><strong>Slide 5 — The Action:</strong> "Save this if it blew your mind" — design a summary slide.</span></div>
+            <div class="challenge-step"><div class="step-num">4</div><span><strong>Write the caption:</strong> Max 150 words, conversational tone, ends with a question.</span></div>
+            <div class="challenge-step"><div class="step-num">5</div><span><strong>Pick your aesthetic:</strong> Dark mode? Pastel science? Meme format? Explain your choice.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- end card 2 -->
+
+
+  <!-- ══════════════════════════════════════════
+       CARD 3: PLASTIC-EATING ENZYMES — Chemistry
+  ══════════════════════════════════════════ -->
+  <div class="card" data-subject="chem">
+    <div class="card-header">
+      <div class="avatar chem">🔬</div>
+      <div class="handle-wrap">
+        <div class="handle chem">@plastic.problem.solved</div>
+        <div class="subject-tag">Chemistry · Enzymes & Pollution</div>
+      </div>
+      <button class="follow-btn" onclick="toggleFollow(this)">Follow</button>
+    </div>
+
+    <div class="card-banner">
+      <div class="banner-bg" style="background: radial-gradient(ellipse at center, rgba(255,107,53,0.3), transparent 70%);"></div>
+      <div class="banner-emoji">🍶</div>
+      <div class="banner-label chem">CHEMISTRY</div>
+    </div>
+
+    <div class="card-hook chem">Scientists Found a Bacteria That EATS Plastic</div>
+    <div class="card-caption">
+      In 2016, Japanese scientists discovered a bacterium living in a recycling plant that had <strong>evolved to digest plastic bottles</strong>. It produces an enzyme called PETase. Researchers then engineered a mutant version that works <strong>6x faster</strong>. Could this be the solution to 8 million tonnes of plastic entering our oceans every year? 🌊
+    </div>
+    <div class="hashtags">
+      <span class="hashtag chem">#PETase</span>
+      <span class="hashtag chem">#PlasticPollution</span>
+      <span class="hashtag chem">#GreenChemistry</span>
+      <span class="hashtag chem">#Evolution</span>
+    </div>
+
+    <div class="action-bar">
+      <button class="action-btn" onclick="toggleLike(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <span class="count">93.7K</span>
+      </button>
+      <button class="action-btn" onclick="toggleExpand(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <span class="count">Deep Dive</span>
+      </button>
+      <button class="action-btn share-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        <span class="count">Share</span>
+      </button>
+    </div>
+
+    <div class="expand-content">
+      <div class="expand-inner">
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">The Science</div><div class="divider-line"></div></div>
+        <div class="facts-grid">
+          <div class="fact-card chem"><div class="fact-label">The enzyme</div><div class="fact-value">PETase breaks PET plastic into smaller molecules: TPHP and EG</div></div>
+          <div class="fact-card chem"><div class="fact-label">How fast?</div><div class="fact-value">Natural PETase takes weeks. The engineered version works in 24–48 hours</div></div>
+          <div class="fact-card chem"><div class="fact-label">The scale problem</div><div class="fact-value">400 million tonnes of plastic produced every year — enzymes can't keep up yet</div></div>
+          <div class="fact-card chem"><div class="fact-label">2022 update</div><div class="fact-value">FAST-PETase works at room temperature and degrades plastic in 1 week</div></div>
+        </div>
+        <div class="deep-text">
+          PET (polyethylene terephthalate) is the plastic in water bottles, clothing fibres and food packaging. It's held together by <strong>ester bonds</strong> — and PETase is an enzyme that catalyses the hydrolysis of those bonds, breaking the polymer into its monomers.<br><br>
+          The brilliant part? Those monomers can then be used to make <strong>brand new plastic</strong> — proper closed-loop recycling. No quality loss, no downcycling. French company <strong>Carbios</strong> already has an industrial plant using this process. In 2021 they recycled coloured, mixed PET waste with 97% efficiency.
+        </div>
+
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">Evaluate the Evidence</div><div class="divider-line"></div></div>
+        <div class="deep-text">
+          A newspaper headline reads: <strong>"Scientists have solved plastic pollution with a super-enzyme."</strong><br><br>
+          Based on what you know, <strong>how accurate is this claim?</strong> Think about: what types of plastic does PETase work on? What doesn't it work on? What are the scale challenges? Write a 3-sentence evidence-based response that either supports or challenges this headline.
+        </div>
+
+        <div class="poll-title">💬 Would you pay more for enzyme-recycled products?</div>
+        <div class="poll-options">
+          <button class="poll-opt" onclick="vote(this, 58)">Yes — worth it for the environment<span class="poll-pct"></span><div class="poll-bar"></div></button>
+          <button class="poll-opt" onclick="vote(this, 27)">Only if the price difference is small<span class="poll-pct"></span><div class="poll-bar"></div></button>
+          <button class="poll-opt" onclick="vote(this, 15)">No — industry should pay, not consumers<span class="poll-pct"></span><div class="poll-bar"></div></button>
+        </div>
+
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">Your Challenge 🎬</div><div class="divider-line"></div></div>
+        <div class="challenge-box reel">
+          <div class="challenge-title">🎬 Myth-Bust the Headline</div>
+          <div class="challenge-desc">Write a 60-second "Did science actually solve it?" reel script:</div>
+          <div class="challenge-steps">
+            <div class="challenge-step"><div class="step-num">1</div><span><strong>Open with the hype:</strong> Quote an over-excited headline about plastic-eating bacteria</span></div>
+            <div class="challenge-step"><div class="step-num">2</div><span><strong>The real science:</strong> Explain what PETase actually does and what it doesn't</span></div>
+            <div class="challenge-step"><div class="step-num">3</div><span><strong>The honest verdict:</strong> "Promising but not a silver bullet" — explain why</span></div>
+            <div class="challenge-step"><div class="step-num">4</div><span><strong>On-screen text:</strong> Write 3 text overlays you'd use to keep viewers engaged</span></div>
+          </div>
+        </div>
+
+        <div class="comments-section">
+          <div class="comments-title">💬 Comments</div>
+          <div class="comment"><div class="comment-avatar">♻️</div><div class="comment-body"><span class="comment-name">@eco.warrior</span>why is this not being implemented everywhere already?!</div></div>
+          <div class="comment"><div class="comment-avatar">🧪</div><div class="comment-body"><span class="comment-name">@actual.chemist</span>the scale-up problem is genuinely the hard part people don't talk about</div></div>
+        </div>
+      </div>
+    </div>
+  </div><!-- end card 3 -->
+
+
+  <!-- ══════════════════════════════════════════
+       CARD 4: GREEN HYDROGEN — Chemistry
+  ══════════════════════════════════════════ -->
+  <div class="card" data-subject="chem">
+    <div class="card-header">
+      <div class="avatar chem">⚡</div>
+      <div class="handle-wrap">
+        <div class="handle chem">@hydrogen.future</div>
+        <div class="subject-tag">Chemistry · Energy</div>
+      </div>
+      <button class="follow-btn" onclick="toggleFollow(this)">Follow</button>
+    </div>
+
+    <div class="card-banner">
+      <div class="banner-bg" style="background: radial-gradient(ellipse at center, rgba(255,107,53,0.25), transparent 70%);"></div>
+      <div class="banner-emoji">💧</div>
+      <div class="banner-label chem">CHEMISTRY</div>
+    </div>
+
+    <div class="card-hook chem">The Fuel of the Future Is Just… Water?</div>
+    <div class="card-caption">
+      Green hydrogen is made by splitting water molecules using electricity from renewables. The only waste product when you burn it? <strong>Water again.</strong> It could decarbonise shipping, steel, and aviation — industries that batteries simply can't power. But right now it costs <strong>4x more than fossil fuels</strong>. ⚡
+    </div>
+    <div class="hashtags">
+      <span class="hashtag chem">#GreenHydrogen</span>
+      <span class="hashtag chem">#Electrolysis</span>
+      <span class="hashtag chem">#CleanEnergy</span>
+      <span class="hashtag chem">#NetZero</span>
+    </div>
+
+    <div class="action-bar">
+      <button class="action-btn" onclick="toggleLike(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <span class="count">29.1K</span>
+      </button>
+      <button class="action-btn" onclick="toggleExpand(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <span class="count">Deep Dive</span>
+      </button>
+      <button class="action-btn share-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        <span class="count">Share</span>
+      </button>
+    </div>
+
+    <div class="expand-content">
+      <div class="expand-inner">
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">The Science</div><div class="divider-line"></div></div>
+        <div class="facts-grid">
+          <div class="fact-card chem"><div class="fact-label">The reaction</div><div class="fact-value">Electrolysis: 2H₂O → 2H₂ + O₂ using renewable electricity</div></div>
+          <div class="fact-card chem"><div class="fact-label">Energy density</div><div class="fact-value">Hydrogen holds 3x more energy per kg than petrol</div></div>
+          <div class="fact-card chem"><div class="fact-label">The colour problem</div><div class="fact-value">Grey hydrogen (from gas) makes up 95% of current hydrogen — it's not clean</div></div>
+          <div class="fact-card chem"><div class="fact-label">Where it works</div><div class="fact-value">Steel smelting, shipping, aviation — where batteries are too heavy</div></div>
+        </div>
+        <div class="deep-text">
+          Here's the irony: most hydrogen today is "grey" — made from natural gas (methane reforming), which releases CO₂. <strong>Green hydrogen is different</strong> — electrolysis powered by wind or solar splits water into hydrogen and oxygen. Zero emissions.<br><br>
+          The equation at the cathode: <strong>2H⁺ + 2e⁻ → H₂</strong><br>
+          At the anode: <strong>2H₂O → O₂ + 4H⁺ + 4e⁻</strong><br><br>
+          The challenge? Hydrogen is incredibly difficult to store — it's the lightest element, leaks through most materials, and must be kept at -253°C to stay liquid. <strong>Storage and transport</strong> are the real unsolved problems.
+        </div>
+
+        <div class="poll-title">💬 Which sector should green hydrogen decarbonise first?</div>
+        <div class="poll-options">
+          <button class="poll-opt" onclick="vote(this, 38)">✈️ Aviation — flying is the guiltiest<span class="poll-pct"></span><div class="poll-bar"></div></button>
+          <button class="poll-opt" onclick="vote(this, 35)">🚢 Shipping — moves 90% of world trade<span class="poll-pct"></span><div class="poll-bar"></div></button>
+          <button class="poll-opt" onclick="vote(this, 27)">🏭 Steel — most carbon-intensive industry<span class="poll-pct"></span><div class="poll-bar"></div></button>
+        </div>
+
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">Your Challenge 📸</div><div class="divider-line"></div></div>
+        <div class="challenge-box insta">
+          <div class="challenge-title">📸 Instagram Explainer: Colour-Code Hydrogen</div>
+          <div class="challenge-desc">Hydrogen has many colours — grey, blue, green, pink. Design an infographic Instagram post:</div>
+          <div class="challenge-steps">
+            <div class="challenge-step"><div class="step-num">1</div><span><strong>Research:</strong> Find out what grey, blue and green hydrogen mean. What's the difference?</span></div>
+            <div class="challenge-step"><div class="step-num">2</div><span><strong>Design the post:</strong> Sketch a colour-coded grid — one box per type, with the production method and carbon footprint</span></div>
+            <div class="challenge-step"><div class="step-num">3</div><span><strong>Write the caption:</strong> "Not all hydrogen is created equal — here's what the colour coding actually means"</span></div>
+            <div class="challenge-step"><div class="step-num">4</div><span><strong>Your verdict:</strong> End with your opinion — is green hydrogen actually achievable at scale?</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- end card 4 -->
+
+
+  <!-- ══════════════════════════════════════════
+       CARD 5: GRAVITATIONAL WAVES — Physics
+  ══════════════════════════════════════════ -->
+  <div class="card" data-subject="phys">
+    <div class="card-header">
+      <div class="avatar phys">🌊</div>
+      <div class="handle-wrap">
+        <div class="handle phys">@spacetime.ripples</div>
+        <div class="subject-tag">Physics · Gravitational Waves</div>
+      </div>
+      <button class="follow-btn" onclick="toggleFollow(this)">Follow</button>
+    </div>
+
+    <div class="card-banner">
+      <div class="banner-bg" style="background: radial-gradient(ellipse at center, rgba(124,77,255,0.3), transparent 70%);"></div>
+      <div class="banner-emoji">🌌</div>
+      <div class="banner-label phys">PHYSICS</div>
+    </div>
+
+    <div class="card-hook phys">Two Black Holes Collided. We Heard It.</div>
+    <div class="card-caption">
+      In 2015, scientists detected something that happened <strong>1.3 billion years ago</strong> — two black holes merging and sending a ripple through the fabric of spacetime itself. The LIGO detector stretched and compressed by less than <strong>1/1000th the width of a proton</strong>. And we heard it. It lasted 0.2 seconds. 🔊
+    </div>
+    <div class="hashtags">
+      <span class="hashtag phys">#GravitationalWaves</span>
+      <span class="hashtag phys">#LIGO</span>
+      <span class="hashtag phys">#BlackHoles</span>
+      <span class="hashtag phys">#Einstein</span>
+    </div>
+
+    <div class="action-bar">
+      <button class="action-btn" onclick="toggleLike(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <span class="count">112K</span>
+      </button>
+      <button class="action-btn" onclick="toggleExpand(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></button>
+      </button>
+      <button class="action-btn share-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        <span class="count">Share</span>
+      </button>
+    </div>
+
+    <div class="expand-content">
+      <div class="expand-inner">
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">The Science</div><div class="divider-line"></div></div>
+        <div class="facts-grid">
+          <div class="fact-card phys"><div class="fact-label">Predicted by</div><div class="fact-value">Einstein in 1916 — it took 100 years to confirm he was right</div></div>
+          <div class="fact-card phys"><div class="fact-label">What are they?</div><div class="fact-value">Ripples in spacetime caused by accelerating massive objects</div></div>
+          <div class="fact-card phys"><div class="fact-label">LIGO's precision</div><div class="fact-value">Detects movement of 10⁻¹⁸ m — 1/1000th of a proton's diameter</div></div>
+          <div class="fact-card phys"><div class="fact-label">Nobel Prize</div><div class="fact-value">2017 Nobel Physics Prize awarded to LIGO team</div></div>
+        </div>
+        <div class="deep-text">
+          LIGO (Laser Interferometer Gravitational-Wave Observatory) uses <strong>two 4km-long tunnels</strong> at right angles. A laser beam is split and sent down both tunnels. When a gravitational wave passes through, it squeezes one tunnel and stretches the other by an almost incomprehensible amount — and the two beams arrive back slightly out of phase.<br><br>
+          The sound of that first detection, GW150914, was converted to audio. It's a <strong>brief "chirp"</strong> — rising in pitch and volume as the two black holes spiralled together faster and faster. The black holes were 29 and 36 solar masses. The collision released <strong>more energy in 0.2 seconds than all the stars in the observable universe combined</strong>.
+        </div>
+
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">Think Like a Physicist</div><div class="divider-line"></div></div>
+        <div class="deep-text">
+          Einstein's general relativity says gravity isn't a force — it's a <strong>curvature of spacetime</strong>. Massive objects bend the fabric of the universe around them, like a bowling ball on a stretched rubber sheet.<br><br>
+          <strong>Challenge:</strong> If spacetime is a fabric that can be bent and rippled — what does that mean for our understanding of time? If a gravitational wave passes through you, does time itself briefly speed up and slow down? Write your reasoning in 3–4 sentences.
+        </div>
+
+        <div class="poll-title">💬 Most mind-bending thing about gravitational waves?</div>
+        <div class="poll-options">
+          <button class="poll-opt" onclick="vote(this, 41)">They prove spacetime is a physical thing that can ripple<span class="poll-pct"></span><div class="poll-bar"></div></button>
+          <button class="poll-opt" onclick="vote(this, 34)">We detected something 1.3 billion light years away<span class="poll-pct"></span><div class="poll-bar"></div></button>
+          <button class="poll-opt" onclick="vote(this, 25)">Einstein predicted this in 1916 with just maths<span class="poll-pct"></span><div class="poll-bar"></div></button>
+        </div>
+
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">Your Challenge 🎬</div><div class="divider-line"></div></div>
+        <div class="challenge-box reel">
+          <div class="challenge-title">🎬 Make Einstein Go Viral</div>
+          <div class="challenge-desc">Write a reel that makes gravitational waves understandable to a 13-year-old:</div>
+          <div class="challenge-steps">
+            <div class="challenge-step"><div class="step-num">1</div><span><strong>The hook:</strong> Start with the sound — describe it as if the audience can hear it right now</span></div>
+            <div class="challenge-step"><div class="step-num">2</div><span><strong>The rubber sheet analogy:</strong> Explain spacetime curvature using something everyone's seen</span></div>
+            <div class="challenge-step"><div class="step-num">3</div><span><strong>The wow moment:</strong> The detection precision — write this in a way that causes actual jaw drops</span></div>
+            <div class="challenge-step"><div class="step-num">4</div><span><strong>The legacy:</strong> Why does this open a new era of astronomy? End on something hopeful.</span></div>
+          </div>
+        </div>
+
+        <div class="comments-section">
+          <div class="comments-title">💬 Comments</div>
+          <div class="comment"><div class="comment-avatar">🌌</div><div class="comment-body"><span class="comment-name">@space.brain</span>the chirp audio genuinely made me emotional the first time I heard it</div></div>
+          <div class="comment"><div class="comment-avatar">🎓</div><div class="comment-body"><span class="comment-name">@physicsphd</span>Einstein literally died before we had the technology to prove him right. Wild.</div></div>
+        </div>
+      </div>
+    </div>
+  </div><!-- end card 5 -->
+
+
+  <!-- ══════════════════════════════════════════
+       CARD 6: QUANTUM COMPUTING — Physics
+  ══════════════════════════════════════════ -->
+  <div class="card" data-subject="phys">
+    <div class="card-header">
+      <div class="avatar phys">💻</div>
+      <div class="handle-wrap">
+        <div class="handle phys">@quantum.unpacked</div>
+        <div class="subject-tag">Physics · Quantum Computing</div>
+      </div>
+      <button class="follow-btn" onclick="toggleFollow(this)">Follow</button>
+    </div>
+
+    <div class="card-banner">
+      <div class="banner-bg" style="background: radial-gradient(ellipse at center, rgba(124,77,255,0.25), transparent 70%);"></div>
+      <div class="banner-emoji">⚛️</div>
+      <div class="banner-label phys">PHYSICS</div>
+    </div>
+
+    <div class="card-hook phys">Your Laptop Has Bits. This Has Qubits. It's Not the Same.</div>
+    <div class="card-caption">
+      A normal computer bit is either 0 or 1. A quantum bit (qubit) can be <strong>both at the same time</strong> — thanks to superposition. Google's quantum computer solved a problem in 200 seconds that would take a classical supercomputer <strong>10,000 years</strong>. And that was in 2019. It's gotten faster since. 💻
+    </div>
+    <div class="hashtags">
+      <span class="hashtag phys">#QuantumComputing</span>
+      <span class="hashtag phys">#Qubits</span>
+      <span class="hashtag phys">#Superposition</span>
+      <span class="hashtag phys">#FutureTech</span>
+    </div>
+
+    <div class="action-bar">
+      <button class="action-btn" onclick="toggleLike(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <span class="count">77.3K</span>
+      </button>
+      <button class="action-btn" onclick="toggleExpand(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <span class="count">Deep Dive</span>
+      </button>
+      <button class="action-btn share-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        <span class="count">Share</span>
+      </button>
+    </div>
+
+    <div class="expand-content">
+      <div class="expand-inner">
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">The Science</div><div class="divider-line"></div></div>
+        <div class="facts-grid">
+          <div class="fact-card phys"><div class="fact-label">Superposition</div><div class="fact-value">A qubit exists in multiple states at once — only "collapses" when measured</div></div>
+          <div class="fact-card phys"><div class="fact-label">Entanglement</div><div class="fact-value">Two qubits can be linked — measuring one instantly affects the other</div></div>
+          <div class="fact-card phys"><div class="fact-label">The catch</div><div class="fact-value">Qubits must be kept at -273°C — colder than outer space — to work</div></div>
+          <div class="fact-card phys"><div class="fact-label">What it could crack</div><div class="fact-value">Drug discovery, climate modelling, breaking current encryption</div></div>
+        </div>
+        <div class="deep-text">
+          Here's the common misconception: quantum computers aren't just faster regular computers. They don't work by doing things quicker — they work by <strong>exploring all possible solutions simultaneously</strong> and using quantum interference to amplify the right answer.<br><br>
+          Think of a maze. A classical computer tries every path one at a time. A quantum computer explores all paths <strong>at once</strong> and finds the exit in one step. For certain problems — drug discovery, optimisation, cryptography — this is revolutionary. For others (like browsing the internet) it's actually useless. <strong>Quantum supremacy doesn't mean replacing your laptop.</strong>
+        </div>
+
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">The Debate</div><div class="divider-line"></div></div>
+        <div class="debate-row">
+          <div class="debate-card for"><div class="debate-label">🚀 THE HYPE</div>Quantum computers will crack all current encryption, discover new drugs, and solve climate change optimisation problems.</div>
+          <div class="debate-card against"><div class="debate-label">🧊 THE REALITY</div>We currently have ~1000 qubits but need millions of stable ones. We're decades away from practical large-scale use.</div>
+        </div>
+
+        <div class="poll-title">💬 Quantum computers will eventually break all internet encryption. Your reaction?</div>
+        <div class="poll-options">
+          <button class="poll-opt" onclick="vote(this, 22)">Terrifying — all our data will be exposed<span class="poll-pct"></span><div class="poll-bar"></div></button>
+          <button class="poll-opt" onclick="vote(this, 51)">Fine — we'll develop quantum-proof encryption<span class="poll-pct"></span><div class="poll-bar"></div></button>
+          <button class="poll-opt" onclick="vote(this, 27)">We'll solve that when we get there 🤷<span class="poll-pct"></span><div class="poll-bar"></div></button>
+        </div>
+
+        <div class="section-divider"><div class="divider-line"></div><div class="divider-label">Your Challenge 📸</div><div class="divider-line"></div></div>
+        <div class="challenge-box insta">
+          <div class="challenge-title">📸 Debunk the Myths — Instagram Carousel</div>
+          <div class="challenge-desc">Plan a "5 things people get wrong about quantum computers" carousel post:</div>
+          <div class="challenge-steps">
+            <div class="challenge-step"><div class="step-num">1</div><span><strong>Slide 1:</strong> "Quantum computers are just faster laptops" — WRONG. Explain why.</span></div>
+            <div class="challenge-step"><div class="step-num">2</div><span><strong>Slide 2:</strong> "Schrödinger's cat means qubits are alive and dead" — oversimplified. What's the real meaning?</span></div>
+            <div class="challenge-step"><div class="step-num">3</div><span><strong>Slide 3:</strong> "Quantum computers will replace all computers" — explain what they're actually useful for vs not.</span></div>
+            <div class="challenge-step"><div class="step-num">4</div><span><strong>Slide 4:</strong> Pick your own myth to bust — something you've heard said about quantum physics.</span></div>
+            <div class="challenge-step"><div class="step-num">5</div><span><strong>Caption:</strong> Write it in your own voice — smart but accessible. End with "what else have you heard?"</span></div>
+          </div>
+        </div>
+
+        <div class="comments-section">
+          <div class="comments-title">💬 Comments</div>
+          <div class="comment"><div class="comment-avatar">💻</div><div class="comment-body"><span class="comment-name">@techbro2049</span>my bank encryption being cracked isn't giving me the "wow cool science" reaction tbh</div></div>
+          <div class="comment"><div class="comment-avatar">🔬</div><div class="comment-body"><span class="comment-name">@quantumgirl</span>the drug discovery applications are so underrated in this conversation</div></div>
+          <div class="comment"><div class="comment-avatar">😭</div><div class="comment-body"><span class="comment-name">@confusedstudent</span>I still don't understand what superposition actually means and I've read 5 articles</div></div>
+        </div>
+      </div>
+    </div>
+  </div><!-- end card 6 -->
+
+</div><!-- end feed -->
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    Feed
+  </button>
+  <button class="nav-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    Explore
+  </button>
+  <button class="nav-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+    Saved
+  </button>
+  <button class="nav-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    Profile
+  </button>
+</div>
+
+<script>
+  // Follow button
+  function toggleFollow(btn) {
+    if (btn.textContent === 'Follow') {
+      btn.textContent = 'Following';
+      btn.classList.add('following');
+    } else {
+      btn.textContent = 'Follow';
+      btn.classList.remove('following');
+    }
+  }
+
+  // Like button
+  function toggleLike(btn) {
+    btn.classList.toggle('liked');
+    const countEl = btn.querySelector('.count');
+    const svg = btn.querySelector('svg');
+    if (btn.classList.contains('liked')) {
+      svg.setAttribute('fill', 'var(--like)');
+      svg.setAttribute('stroke', 'var(--like)');
+    } else {
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+    }
+  }
+
+  // Deep dive expand
+  function toggleExpand(btn) {
+    const card = btn.closest('.card');
+    const content = card.querySelector('.expand-content');
+    const isOpen = content.classList.contains('open');
+    content.classList.toggle('open');
+    const countEl = btn.querySelector('.count');
+    countEl.textContent = isOpen ? 'Deep Dive' : 'Close ↑';
+  }
+
+  // Poll voting
+  let voted = {};
+  function vote(btn, pct) {
+    const pollGroup = btn.closest('.poll-options');
+    const pollId = pollGroup.dataset.id || (pollGroup.dataset.id = Math.random());
+    if (voted[pollId]) return;
+    voted[pollId] = true;
+
+    const allOpts = pollGroup.querySelectorAll('.poll-opt');
+    const percentages = Array.from(allOpts).map(o => parseInt(o.getAttribute('onclick').match(/\d+/)[0]));
+    
+    allOpts.forEach((opt, i) => {
+      opt.classList.add('voted');
+      opt.querySelector('.poll-bar').style.width = percentages[i] + '%';
+      opt.querySelector('.poll-pct').textContent = percentages[i] + '%';
+    });
+    btn.style.fontWeight = '800';
+  }
+
+  // Filter tabs
+  document.querySelectorAll('.tab-btn').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const filter = tab.dataset.filter;
+      document.querySelectorAll('.card').forEach(card => {
+        if (filter === 'all' || card.dataset.subject === filter) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>
